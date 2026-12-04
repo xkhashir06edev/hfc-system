@@ -1,62 +1,87 @@
 const express = require('express');
-const fs = require('fs');
-const cors = require('cors');
+const http = require('http');
+const { Server } = require("socket.io");
+const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
 
-app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname)); 
+app.use(express.static(__dirname));
 
-const MENU_FILE = path.join(__dirname, 'menu.json');
-const ORDERS_FILE = path.join(__dirname, 'orders.json');
-const RES_FILE = path.join(__dirname, 'reservations.json');
+// 1. SETUP DATABASE
+const db = new sqlite3.Database('./hfc_restaurant.db', (err) => {
+  if (err) console.error(err.message);
+  console.log('Connected to the HFC SQLite database.');
+});
 
-const readData = (file, fallback = []) => {
-  if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(fallback));
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
-};
-const writeData = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2));
+db.serialize(() => {
+  db.run(`CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    orderId TEXT, type TEXT, tableNum TEXT, total REAL, payment TEXT, time TEXT, status TEXT, items TEXT
+  )`);
+  db.run(`CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT, phone TEXT, tableNum TEXT, time TEXT
+  )`);
+});
 
-// PAGE ROUTING
+// 2. PAGES
 app.get('/portal', (req, res) => res.sendFile(path.join(__dirname, 'portal.html')));
 app.get('/pos', (req, res) => res.sendFile(path.join(__dirname, 'pos.html')));
 
-// APIS
-app.get('/api/menu', (req, res) => res.json(readData(MENU_FILE)));
-
+// 3. APIS
+// Create Order
 app.post('/api/orders', (req, res) => {
-  const orders = readData(ORDERS_FILE);
-  const newOrder = { 
-    id: 'HFC-' + Math.random().toString(36).substr(2,6).toUpperCase(),
-    ...req.body, 
-    time: new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'}),
-    status: 'new' 
-  };
-  orders.unshift(newOrder);
-  writeData(ORDERS_FILE, orders);
-  res.json({ success: true, order: newOrder });
+  const { type, table, total, paymentMethod, lines } = req.body;
+  const orderId = 'HFC-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  const time = new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'});
+  const itemsJson = JSON.stringify(lines);
+
+  db.run(`INSERT INTO orders (orderId, type, tableNum, total, payment, time, status, items) VALUES (?, ?, ?, ?, ?, ?, 'new', ?)`,
+    [orderId, type, table || 'N/A', total, paymentMethod, time, itemsJson],
+    function(err) {
+      if (err) return res.status(500).json({ error: err.message });
+      
+      const newOrder = { id: this.lastID, orderId, type, table, total, paymentMethod, time, status: 'new', lines };
+      
+      // Instantly push the order to the Kitchen Portal
+      io.emit('new_order', newOrder); 
+      
+      res.json({ success: true, order: newOrder });
+    });
 });
 
-app.get('/api/orders', (req, res) => res.json(readData(ORDERS_FILE)));
+// Get Orders
+app.get('/api/orders', (req, res) => {
+  db.all(`SELECT * FROM orders ORDER BY id DESC`, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    const formatted = rows.map(r => ({ ...r, lines: JSON.parse(r.items) }));
+    res.json(formatted);
+  });
+});
 
+// Update Status
 app.patch('/api/orders/:id', (req, res) => {
-  let orders = readData(ORDERS_FILE);
-  orders = orders.map(o => o.id === req.params.id ? { ...o, status: req.body.status } : o);
-  writeData(ORDERS_FILE, orders);
-  res.json({ success: true });
+  db.run(`UPDATE orders SET status = ? WHERE id = ?`, [req.body.status, req.params.id], (err) => {
+    res.json({ success: true });
+  });
 });
 
-app.get('/api/reservations', (req, res) => res.json(readData(RES_FILE)));
+// Reservations
+app.get('/api/reservations', (req, res) => {
+  db.all(`SELECT * FROM reservations`, [], (err, rows) => res.json(rows));
+});
 
 app.post('/api/reservations', (req, res) => {
-  const resList = readData(RES_FILE);
-  const newRes = { ...req.body, id: Date.now() };
-  resList.push(newRes);
-  writeData(RES_FILE, resList);
-  res.json({ success: true, reservation: newRes });
+  const { name, phone, table, time } = req.body;
+  db.run(`INSERT INTO reservations (name, phone, tableNum, time) VALUES (?, ?, ?, ?)`, [name, phone, table, time], () => {
+    res.json({ success: true });
+  });
 });
 
-// THE CRUCIAL LINE FOR RAILWAY
+// START SERVER
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`\n✅ HFC Server running on port ${PORT}\n✅ Open your Railway URL to test.`));
+server.listen(PORT, () => console.log(`\n✅ HFC Server running on port ${PORT}`));
