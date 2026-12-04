@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HFC - Cashier POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hfc-red:#e01a22; --hfc-red-dark:#b31217; --hfc-black:#111111; --hfc-ink:#1c1c1c;
+  --hfc-white:#ffffff; --hfc-grey:#f4f4f4; --hfc-grey-2:#e8e8e8; --hfc-muted:#7a7a7a;
+  --shadow:0 10px 30px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0} body{font-family:'Inter',system-ui,sans-serif;background:var(--hfc-grey);color:var(--hfc-ink);height:100vh;overflow:hidden;}
+button{font-family:inherit;cursor:pointer;border:none;background:none} .hidden{display:none!important} a{text-decoration:none;color:inherit}
+
+.hfc-topbar{background:var(--hfc-black);padding:12px 20px;display:flex;align-items:center;gap:16px;color:#fff;height:70px;}
+.hfc-logo{width:46px;height:46px;border-radius:12px;background:radial-gradient(circle at 75% 25%, var(--hfc-red) 0%, #0a0a0a 85%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;letter-spacing:-.5px;line-height:1;}
+.hfc-logo span{color:var(--hfc-red)}
+.hfc-brand-name{font-weight:900;font-size:18px;letter-spacing:-.5px;line-height:1}
+.hfc-nav-links{margin-left:auto;display:flex;gap:10px;}
+.hfc-nav-links a{padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:#fff;transition:.2s;}
+.hfc-nav-links a.active{background:var(--hfc-red);}
+
+.pos-container{display:grid;grid-template-columns:1fr 400px;height:calc(100vh - 70px);}
+.pos-left{display:flex;flex-direction:column;border-right:2px solid var(--hfc-grey-2);}
+.pos-categories{display:flex;gap:10px;padding:15px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--hfc-grey-2);}
+.pos-cat{padding:10px 20px;border-radius:999px;font-weight:800;background:var(--hfc-grey);white-space:nowrap;transition:.2s;cursor:pointer;}
+.pos-cat.active{background:var(--hfc-red);color:#fff;}
+.pos-grid{flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;align-content:start;}
+.pos-item{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:.2s;text-align:left;cursor:pointer;}
+.pos-item:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.pos-item img{width:100%;height:100px;object-fit:cover;}
+.pos-item .info{padding:10px;}
+.pos-item .name{font-weight:800;font-size:13px;margin-bottom:4px;display:block;line-height:1.2;}
+.pos-item .price{font-weight:900;color:var(--hfc-red);font-size:14px;}
+
+.pos-right{background:#fff;display:flex;flex-direction:column;}
+.pos-cart-head{padding:20px;border-bottom:1px solid var(--hfc-grey-2);}
+.pos-cart-items{flex:1;overflow-y:auto;padding:20px;}
+.pos-cart-line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--hfc-grey);}
+.pos-qty{display:flex;align-items:center;gap:10px;background:var(--hfc-grey);padding:4px 10px;border-radius:8px;font-weight:800;}
+.pos-qty button{color:var(--hfc-red);font-size:18px;cursor:pointer;}
+.pos-checkout{padding:20px;border-top:1px solid var(--hfc-grey-2);background:var(--hfc-grey);}
+.pos-total{display:flex;justify-content:space-between;font-size:24px;font-weight:900;margin-bottom:15px;}
+.pos-type-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px;}
+.pos-type-btn{padding:10px;border-radius:10px;border:2px solid var(--hfc-grey-2);font-weight:800;font-size:12px;transition:.2s;cursor:pointer;}
+.pos-type-btn.active{border-color:var(--hfc-red);color:var(--hfc-red);background:rgba(224,26,34,.05);}
+.pos-btn{width:100%;padding:16px;border-radius:12px;background:var(--hfc-red);color:#fff;font-weight:900;font-size:16px;transition:.2s;cursor:pointer;}
+.pos-btn:hover{background:var(--hfc-red-dark);}
+.pos-btn:disabled{opacity:.5;cursor:not-allowed;}
+#tableInput{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--hfc-grey-2);margin-bottom:15px;font-family:inherit;font-weight:800;font-size:16px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="hfc-topbar">
+  <a href="/portal" style="display:flex;align-items:center;gap:12px;">
+    <div class="hfc-logo">H<span>F</span>C</div>
+    <div>
+      <div class="hfc-brand-name">Flame · Crunch · Repeat</div>
+      <div style="font-size:10px;color:#aaa;font-weight:700;letter-spacing:.6px;">CASHIER POS</div>
+    </div>
+  </a>
+  <div class="hfc-nav-links">
+    <a href="/portal#staff">Staff Orders</a>
+    <a href="/pos" class="active">Cashier POS</a>
+    <a href="/portal#owner">Owner Portal</a>
+    <a href="/" style="background:#333;">← Back to Menu</a>
+  </div>
+</div>
+
+<div class="pos-container">
+  <div class="pos-left">
+    <div class="pos-categories" id="posCats"></div>
+    <div class="pos-grid" id="posGrid"></div>
+  </div>
+
+  <div class="pos-right">
+    <div class="pos-cart-head">
+      <h2 style="font-size:20px;font-weight:900;">Current Order</h2>
+    </div>
+    <div class="pos-cart-items" id="posCartBody">
+      <p style="text-align:center;color:#888;margin-top:40px;">No items added.</p>
+    </div>
+    <div class="pos-checkout">
+      <div class="pos-type-btns">
+        <button class="pos-type-btn active" onclick="setType('delivery', this)">Delivery</button>
+        <button class="pos-type-btn" onclick="setType('dinein', this)">Dine In</button>
+        <button class="pos-type-btn" onclick="setType('takeaway', this)">Take Away</button>
+      </div>
+      
+      <input type="number" id="tableInput" placeholder="Table #" class="hidden" />
+      
+      <div class="pos-total">
+        <span>Total</span>
+        <span id="posTotal">0,00 €</span>
+      </div>
+      <button class="pos-btn" id="posCheckoutBtn" disabled>Print Receipt & Complete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n.toFixed(2).replace('.',',')+' €';
+
+const FALLBACK_MENU = [
+  { id:'m1', name:'HFC Smash Burger', price:9.99, cat:'burgers', img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=70' },
+  { id:'m2', name:'Spicy Chicken Burger', price:8.99, cat:'burgers', img:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600&q=70' },
+  { id:'t1', name:'French Chicken Taco', price:7.99, cat:'tacos', img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=70' },
+  { id:'d1', name:'Halal Döner', price:5.99, cat:'doner', img:'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=70' },
+  { id:'f1', name:'Loaded Fries', price:6.99, cat:'fries', img:'https://images.unsplash.com/photo-1585109649139-366815a0d713?w=600&q=70' },
+  { id:'dr1',name:'Soda', price:1.50, cat:'drinks', img:'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&q=70' }
+];
+
+let MENU = [];
+let CART = [];
+let orderType = 'delivery';
+let activeCat = 'all';
+
+async function init() {
+  try {
+    const res = await fetch('/api/menu');
+    if(!res.ok) throw new Error();
+    MENU = await res.json();
+  } catch (err) {
+    MENU = FALLBACK_MENU;
+  }
+  if(!MENU || MENU.length===0) MENU = FALLBACK_MENU;
+  renderCats();
+  renderGrid();
+}
+
+function renderCats() {
+  const cats = ['all', ...new Set(MENU.map(m => m.cat))];
+  $('#posCats').innerHTML = cats.map(c => `
+    <button class="pos-cat ${c === activeCat ? 'active' : ''}" onclick="filterCat('${c}')">
+      ${c.toUpperCase()}
+    </button>
+  `).join('');
+}
+
+function filterCat(cat) {
+  activeCat = cat;
+  renderCats();
+  renderGrid();
+}
+
+function renderGrid() {
+  const items = activeCat === 'all' ? MENU : MENU.filter(m => m.cat === activeCat);
+  $('#posGrid').innerHTML = items.map(i => `
+    <button class="pos-item" onclick="addItem('${i.id}')">
+      <img src="${i.img}">
+      <div class="info">
+        <span class="name">${i.name}</span>
+        <span class="price">${fmt(i.price)}</span>
+      </div>
+    </button>
+  `).join('');
+}
+
+function addItem(id) {
+  const item = MENU.find(m => m.id === id);
+  const existing = CART.find(c => c.id === id);
+  if (existing) { existing.qty++; } else { CART.push({ ...item, qty: 1 }); }
+  updateCart();
+}
+
+function updateCart() {
+  const total = CART.reduce((s, i) => s + (i.price * i.qty), 0);
+  $('#posTotal').innerText = fmt(total);
+  $('#posCheckoutBtn').disabled = CART.length === 0;
+
+  if (CART.length === 0) {
+    $('#posCartBody').innerHTML = '<p style="text-align:center;color:#888;margin-top:40px;">No items added.</p>';
+    return;
+  }
+
+  $('#posCartBody').innerHTML = CART.map((c, i) => `
+    <div class="pos-cart-line">
+      <div style="flex:1;">
+        <div style="font-weight:800;font-size:14px;">${c.name}</div>
+        <div style="font-size:12px;color:#888;">${fmt(c.price)} each</div>
+      </div>
+      <div class="pos-qty">
+        <button onclick="CART[${i}].qty--; if(CART[${i}].qty<=0) CART.splice(${i},1); updateCart();">−</button>
+        <span>${c.qty}</span>
+        <button onclick="CART[${i}].qty++; updateCart();">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setType(type, btn) {
+  orderType = type;
+  $$('.pos-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (type === 'dinein') { $('#tableInput').classList.remove('hidden'); } else { $('#tableInput').classList.add('hidden'); }
+}
+
+$('#posCheckoutBtn').onclick = async () => {
+  const total = CART.reduce((s, i) => s + (i.price * i.qty), 0);
+  const tableNum = $('#tableInput').value;
+  if (orderType === 'dinein' && !tableNum) { alert('Please enter a table number for Dine In.'); return; }
+
+  const orderData = {
+    type: orderType,
+    table: tableNum ? `Table ${tableNum}` : null,
+    total: total,
+    lines: CART.map(c => ({ name: c.name, qty: c.qty, price: c.price }))
+  };
+
+  try {
+    await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderData) });
+  } catch (err) { console.log('Server offline'); }
+
+  CART = [];
+  $('#tableInput').value = '';
+  updateCart();
+  alert('Order completed and sent to kitchen!');
+};
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HFC — Halal Fried Chicken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============ VARIABLES & RESET ============ */
+:root{
+  --hfc-red:#e01a22; --hfc-red-dark:#b31217; --hfc-black:#111111; --hfc-ink:#1c1c1c;
+  --hfc-white:#ffffff; --hfc-grey:#f4f4f4; --hfc-grey-2:#e8e8e8; --hfc-muted:#7a7a7a;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.08); --shadow-red:0 12px 28px rgba(224,26,34,.28); --header-h:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0; -webkit-tap-highlight-color: transparent;} 
+html{scroll-behavior:smooth; font-size: 16px;} 
+body{font-family:'Inter',system-ui,sans-serif;background:var(--hfc-white);color:var(--hfc-ink);overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh;}
+img{display:block;max-width:100%} button{font-family:inherit;cursor:pointer;border:none;background:none} a{text-decoration:none;color:inherit}
+.hidden{display:none!important} ::selection{background:var(--hfc-red);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-track{background:var(--hfc-grey)} ::-webkit-scrollbar-thumb{background:var(--hfc-red);border-radius:10px}
+
+/* ============ NAV & LOGO ============ */
+.hfc-topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--hfc-grey-2)}
+.hfc-nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 20px;min-height:var(--header-h)}
+.hfc-brand{display:flex;align-items:center;gap:12px}
+.hfc-logo{width:52px;height:52px;border-radius:14px;background:radial-gradient(circle at 75% 25%, var(--hfc-red) 0%, #0a0a0a 85%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;letter-spacing:-.5px;box-shadow:var(--shadow-red);flex-shrink:0;padding:0;line-height:1;}
+.hfc-logo span{color:var(--hfc-red)}
+.hfc-brand-text{display:flex;flex-direction:column}
+.hfc-brand-name{font-weight:900;font-size:20px;letter-spacing:-.6px;color:var(--hfc-black);line-height:1}
+.hfc-brand-sub{font-size:11px;color:var(--hfc-muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-top:3px}
+.hfc-navlinks{display:flex;gap:6px;margin-left:auto;align-items:center}
+.hfc-cart-pill{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--hfc-black);color:#fff;font-weight:800;font-size:14px;transition:.2s;}
+.hfc-cart-pill:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.hfc-cart-count{background:var(--hfc-red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+
+/* ============ HERO & BUTTONS ============ */
+.hfc-hero{position:relative;max-width:1240px;margin:0 auto;padding:48px 20px 24px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hfc-hero-copy h1{font-size:clamp(34px,5vw,58px);font-weight:900;letter-spacing:-2px;line-height:1.05;color:var(--hfc-black)}
+.hfc-hero-copy h1 em{font-style:normal;color:var(--hfc-red)}
+.hfc-hero-copy p{margin-top:18px;font-size:16px;line-height:1.65;color:#4a4a4a;max-width:480px}
+.hfc-hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn-primary{padding:15px 28px;border-radius:999px;background:var(--hfc-red);color:#fff;font-weight:800;font-size:15px;transition:.25s;box-shadow:var(--shadow-red);display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:var(--hfc-red-dark);transform:translateY(-3px);box-shadow:0 15px 30px rgba(224,26,34,.4)}
+.btn-ghost{padding:15px 28px;border-radius:999px;border:2px solid var(--hfc-black);color:var(--hfc-black);font-weight:800;font-size:15px;transition:.25s;display:inline-flex;align-items:center;gap:8px}
+.btn-ghost:hover{background:var(--hfc-black);color:#fff;transform:translateY(-3px)}
+
+/* ============ HERO ART ============ */
+.hfc-hero-art{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(135deg, var(--hfc-black), var(--hfc-red-dark), var(--hfc-black)); background-size: 200% 200%; animation: gradientBG 6s ease infinite; aspect-ratio:1/.9;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.hfc-hero-badge{position:relative;z-index:1;text-align:center;color:#fff;padding:20px;display:flex;flex-direction:column;align-items:center}
+.hfc-hero-badge .big{font-size:clamp(70px,9vw,110px);font-weight:900;letter-spacing:-6px;line-height:.9;text-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.hfc-hero-badge .big span{color:var(--hfc-red)}
+.hfc-hero-badge .tag{margin-top:15px;font-weight:800;letter-spacing:4px;font-size:16px;text-transform:uppercase;color:#fff}
+@keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* ============ ORDER TYPE ============ */
+.hfc-ordertype-wrap{max-width:1240px;margin:0 auto;padding:8px 20px 0}
+.hfc-ordertype{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--hfc-grey);border-radius:20px;padding:8px;}
+.hfc-ot-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 10px;border-radius:14px;font-weight:800;font-size:14px;color:var(--hfc-ink);transition:.2s;background:transparent;}
+.hfc-ot-btn svg{width:20px;height:20px}
+.hfc-ot-btn[aria-checked="true"]{background:var(--hfc-white);color:var(--hfc-red);box-shadow:0 6px 18px rgba(0,0,0,.09);border:2px solid var(--hfc-black);}
+.hfc-ot-btn:hover:not([aria-checked="true"]){background:rgba(255,255,255,.6)}
+
+/* ============ CATEGORY RAIL ============ */
+.hfc-rail-wrap{max-width:1240px;margin:0 auto;padding:18px 20px 0}
+.hfc-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin; -webkit-overflow-scrolling: touch;}
+.hfc-cat{flex-shrink:0;padding:10px 20px;border-radius:999px;background:var(--hfc-white);border:1.5px solid var(--hfc-grey-2);font-weight:800;font-size:13.5px;color:var(--hfc-ink);transition:.2s;white-space:nowrap;cursor:pointer}
+.hfc-cat:hover{border-color:var(--hfc-red);color:var(--hfc-red)}
+.hfc-cat[aria-selected="true"]{background:var(--hfc-black);border-color:var(--hfc-black);color:#fff;transform:scale(1.02)}
+
+/* ============ MENU GRID ============ */
+.hfc-board{max-width:1240px;margin:0 auto;padding:26px 20px 80px;min-height:400px;flex:1;}
+.hfc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;list-style:none}
+.hfc-card{background:var(--hfc-white);border:1.5px solid var(--hfc-grey-2);border-radius:var(--radius);overflow:hidden;transition:.3s;position:relative;display:flex;flex-direction:column}
+.hfc-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:rgba(224,26,34,.35)}
+.hfc-hit{display:block;width:100%;text-align:left;padding:0;cursor:pointer;}
+.hfc-photo{display:block;aspect-ratio:4/3;overflow:hidden;position:relative;background:var(--hfc-grey)}
+.hfc-photo-img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.hfc-card:hover .hfc-photo-img{transform:scale(1.08)}
+.hfc-flag{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;background:var(--hfc-red);color:#fff}
+.hfc-name{display:block;padding:12px 14px 4px;font-weight:800;font-size:15px;color:var(--hfc-black);letter-spacing:-.3px}
+.hfc-desc{display:block;padding:0 14px;font-size:12.5px;color:var(--hfc-muted);line-height:1.5}
+.hfc-buy{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 14px;margin-top:auto;gap:8px}
+.hfc-price{font-weight:900;font-size:17px;color:var(--hfc-black)}
+.hfc-add{width:38px;height:38px;border-radius:50%;background:var(--hfc-red);color:#fff;display:grid;place-items:center;transition:.2s;flex-shrink:0;cursor:pointer}
+.hfc-add:hover{background:var(--hfc-black);transform:scale(1.1)}
+
+/* ============ DRAWER & MODALS ============ */
+.hfc-drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(3px)}
+.hfc-drawer-overlay.open{opacity:1;pointer-events:auto}
+.hfc-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;z-index:201;transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.15)}
+.hfc-drawer.open{transform:translateX(0)}
+.hfc-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--hfc-grey-2)}
+.hfc-drawer-head h3{font-size:19px;font-weight:900}
+.hfc-close{width:36px;height:36px;border-radius:50%;background:var(--hfc-grey);display:grid;place-items:center;transition:.2s;cursor:pointer}
+.hfc-close:hover{background:var(--hfc-red);color:#fff;transform:rotate(90deg)}
+.hfc-drawer-body{flex:1;overflow-y:auto;padding:16px 22px}
+.hfc-line{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--hfc-grey);align-items:flex-start}
+.hfc-line-img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.hfc-line-main{flex:1;min-width:0}
+.hfc-line-name{font-weight:800;font-size:14px}
+.hfc-line-mods{font-size:11.5px;color:var(--hfc-muted);margin-top:2px;line-height:1.4}
+.hfc-line-price{font-weight:900;font-size:14px;margin-top:4px}
+.hfc-qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.hfc-qty button{width:26px;height:26px;border-radius:50%;background:var(--hfc-grey);font-weight:900;display:grid;place-items:center;transition:.2s;font-size:15px;cursor:pointer}
+.hfc-qty button:hover{background:var(--hfc-red);color:#fff}
+.hfc-qty span{font-weight:800;font-size:13px;min-width:18px;text-align:center}
+.hfc-drawer-foot{padding:18px 22px;border-top:1px solid var(--hfc-grey-2);background:var(--hfc-grey)}
+.hfc-total{display:flex;justify-content:space-between;font-weight:900;font-size:17px;margin-bottom:14px}
+.hfc-checkout-btn{width:100%;padding:16px;border-radius:14px;background:var(--hfc-red);color:#fff;font-weight:900;font-size:15px;transition:.2s;cursor:pointer}
+.hfc-checkout-btn:hover{background:var(--hfc-red-dark);transform:translateY(-2px)}
+.hfc-checkout-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.hfc-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:.3s}
+.hfc-modal-overlay.open{opacity:1;pointer-events:auto}
+.hfc-modal{background:#fff;border-radius:24px;width:min(520px,100%);max-height:90vh;overflow-y:auto;transform:scale(.95);transition:.3s cubic-bezier(.4,0,.2,1);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.hfc-modal-overlay.open .hfc-modal{transform:scale(1)}
+.hfc-modal-hero{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:24px 24px 0 0}
+.hfc-modal-hero img{width:100%;height:100%;object-fit:cover}
+.hfc-modal-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;transition:.2s;cursor:pointer}
+.hfc-modal-close:hover{background:var(--hfc-red);color:#fff;transform:rotate(90deg)}
+.hfc-modal-body{padding:22px}
+.hfc-modal-body h3{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.hfc-modal-body .desc{color:var(--hfc-muted);font-size:13.5px;margin-top:6px;line-height:1.55}
+.hfc-mod-group{margin-top:20px}
+.hfc-mod-group h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--hfc-muted);font-weight:800;margin-bottom:10px}
+.hfc-mod{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--hfc-grey-2);margin-bottom:8px;cursor:pointer;transition:.2s;font-size:14px;font-weight:600}
+.hfc-mod:hover{border-color:rgba(224,26,34,.4)}
+.hfc-mod.checked{border-color:var(--hfc-red);background:rgba(224,26,34,.05)}
+.hfc-mod .box{width:20px;height:20px;border-radius:6px;border:2px solid var(--hfc-grey-2);display:grid;place-items:center;flex-shrink:0;transition:.2s}
+.hfc-mod.checked .box{background:var(--hfc-red);border-color:var(--hfc-red);color:#fff}
+.hfc-mod .box svg{width:14px;height:14px;opacity:0;transition:.2s}
+.hfc-mod.checked .box svg{opacity:1}
+.hfc-modal-foot{display:flex;gap:10px;margin-top:22px;align-items:center}
+.hfc-modal-foot .hfc-qty{flex-shrink:0}
+
+.pay-option{display:flex;align-items:center;justify-content:space-between;padding:16px;border:2px solid var(--hfc-grey-2);border-radius:16px;margin-bottom:12px;cursor:pointer;transition:.2s;font-weight:700;font-size:15px;}
+.pay-option:hover{border-color:var(--hfc-red);}
+.pay-option.active{border-color:var(--hfc-red);background:rgba(224,26,34,.03);}
+.pay-option svg{width:24px;height:24px;color:var(--hfc-black)}
+.card-fields{display:none;margin-top:15px;margin-bottom:15px;padding:15px;background:var(--hfc-grey);border-radius:12px;}
+.card-fields.active{display:block;}
+.card-input{width:100%;padding:12px;border-radius:8px;border:1.5px solid var(--hfc-grey-2);margin-bottom:10px;font-family:inherit;font-size:14px;}
+
+.hfc-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120%);background:var(--hfc-black);color:#fff;padding:14px 22px;border-radius:999px;font-weight:700;font-size:14px;z-index:500;transition:.35s;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+.hfc-toast.show{transform:translate(-50%,0)}
+.hfc-toast .dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+
+/* ============ FOOTER ============ */
+.hfc-footer{background:#0f0f0f;color:#bbb;padding:60px 20px 30px;margin-top:auto;}
+.hfc-footer-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px}
+.hfc-footer h4{color:#fff;font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:20px}
+.hfc-footer p{font-size:13.5px;line-height:1.7; color:#999;}
+.hfc-footer ul{list-style:none;font-size:13.5px;line-height:2.4; color:#999;}
+.hfc-footer ul a{transition:.2s;}
+.hfc-footer ul a:hover{color:var(--hfc-red);padding-left:5px;}
+.hfc-footer-bottom{max-width:1240px;margin:48px auto 0;padding-top:24px;border-top:1px solid #222;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#666;}
+
+/* ============ MOBILE RESPONSIVENESS ============ */
+@media (max-width: 860px) {
+  .hfc-hero { grid-template-columns: 1fr; padding-top: 32px; text-align: center; }
+  .hfc-hero-copy p { margin: 18px auto; }
+  .hfc-hero-actions { justify-content: center; }
+  .hfc-hero-art { aspect-ratio: 1/.7; order: -1; } /* Puts logo above text on mobile */
+  
+  .hfc-footer-inner { grid-template-columns: 1fr 1fr; }
+  .hfc-brand-name { font-size: 18px; }
+  .hfc-brand-sub { font-size: 10px; }
+}
+
+@media (max-width: 600px) {
+  .hfc-nav { padding: 10px 15px; min-height: 60px; }
+  .hfc-logo { width: 42px; height: 42px; font-size: 15px; }
+  .hfc-ordertype { grid-template-columns: 1fr; padding: 6px; }
+  .hfc-ot-btn { padding: 12px; justify-content: flex-start; padding-left: 20px; }
+  .hfc-grid { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; }
+  .hfc-card { border-radius: 14px; }
+  .hfc-name { font-size: 13.5px; padding: 10px 10px 2px; }
+  .hfc-desc { font-size: 11.5px; padding: 0 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hfc-buy { padding: 10px; }
+  .hfc-price { font-size: 15px; }
+  .hfc-add { width: 32px; height: 32px; }
+  .hfc-add svg { width: 16px; height: 16px; }
+  
+  .hfc-footer-inner { grid-template-columns: 1fr; text-align: center; gap: 30px; }
+  .hfc-footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+  
+  .hfc-drawer { width: 100%; }
+  .hfc-modal { width: 100%; border-radius: 20px; }
+  .hfc-modal-hero { aspect-ratio: 2/1; }
+}
+</style>
+</head>
+<body>
+
+<div class="hfc-topbar">
+  <nav class="hfc-nav">
+    <a href="/" class="hfc-brand">
+      <div class="hfc-logo">H<span>F</span>C</div>
+      <div class="hfc-brand-text">
+        <div class="hfc-brand-name">Flame · Crunch · Repeat</div>
+        <div class="hfc-brand-sub">Halal Fried Chicken</div>
+      </div>
+    </a>
+    <div class="hfc-navlinks">
+      <button class="hfc-cart-pill" id="cartPill">
+        🛒 <span class="hfc-cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div id="offlineBanner" class="hidden" style="background:var(--hfc-red);color:#fff;text-align:center;padding:10px;font-weight:bold;font-size:14px;">
+  ⚠️ Backend Server is Offline. Showing demo menu.
+</div>
+
+<main style="flex:1;">
+  <section class="hfc-hero">
+    <div class="hfc-hero-copy">
+      <h1>Flame-grilled.<br><em>Crunch-loaded.</em><br>Delivered hot.</h1>
+      <p>Welcome to HFC — House of Flame & Crunch. Smashed burgers, loaded fries, French tacos and flame-grilled platters, made fresh in Molins de Rei.</p>
+      <div class="hfc-hero-actions">
+        <!-- SMOOTH SCROLLING ANCHOR -->
+        <a href="#menuBoard" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Order now
+        </a>
+        <a href="/portal#owner" class="btn-ghost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Reserve a table
+        </a>
+      </div>
+    </div>
+    <div class="hfc-hero-art">
+      <div class="hfc-hero-badge">
+        <div class="big">H<span>F</span>C</div>
+        <div class="tag">Halal Fried Chicken</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hfc-ordertype-wrap">
+    <div class="hfc-ordertype" role="radiogroup" aria-label="Order type">
+      <button class="hfc-ot-btn" role="radio" aria-checked="false" data-ot="delivery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
+        <span>Delivery</span>
+      </button>
+      <button class="hfc-ot-btn" role="radio" aria-checked="true" data-ot="dinein">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <span>Dine In</span>
+      </button>
+      <button class="hfc-ot-btn" role="radio" aria-checked="false" data-ot="takeaway">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Take Away</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hfc-rail-wrap">
+    <div class="hfc-rail" id="catRail"></div>
+  </div>
+
+  <section class="hfc-board" id="menuBoard">
+    <ul class="hfc-grid" id="menuGrid"></ul>
+  </section>
+</main>
+
+<footer class="hfc-footer">
+  <div class="hfc-footer-inner">
+    <div>
+      <h4>HFC — House of Flame & Crunch</h4>
+      <p>Molins de Rei, Barcelona.<br>Flame-grilled favourites, loaded fries and French tacos, made fresh every day.</p>
+    </div>
+    <div>
+      <h4>Order</h4>
+      <ul>
+        <li><a href="#menuBoard">Delivery</a></li>
+        <li><a href="#menuBoard">Dine In</a></li>
+        <li><a href="#menuBoard">Take Away</a></li>
+        <li><a href="/portal#owner">Table reservation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Team</h4>
+      <ul>
+        <li><a href="/portal#staff">Staff portal</a></li>
+        <li><a href="/portal#owner">Owner portal</a></li>
+        <li><a href="#menuBoard">Menu</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="hfc-footer-bottom">
+    <span>© 2025 HFC. All rights reserved.</span>
+    <span>Demo build — PIN staff: 1234 · owner: 5678</span>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="hfc-drawer-overlay" id="drawerOverlay"></div>
+<aside class="hfc-drawer" id="cartDrawer">
+  <div class="hfc-drawer-head"><h3>Your order</h3><button class="hfc-close" id="drawerClose">✕</button></div>
+  <div class="hfc-drawer-body" id="cartBody"></div>
+  <div class="hfc-drawer-foot">
+    <div class="hfc-total"><span>Total</span><span id="cartTotal">0,00 €</span></div>
+    <button class="hfc-checkout-btn" id="checkoutBtn" disabled>Proceed to Payment</button>
+  </div>
+</aside>
+
+<!-- CUSTOMIZE MODAL -->
+<div class="hfc-modal-overlay" id="modModal">
+  <div class="hfc-modal">
+    <div class="hfc-modal-hero">
+      <img id="modalImg" src="" alt="" />
+      <button class="hfc-modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="hfc-modal-body">
+      <h3 id="modalName"></h3>
+      <p class="desc" id="modalDesc"></p>
+      <div class="hfc-mod-group" id="modalModsWrap">
+        <div id="modalMods"></div>
+      </div>
+      <div class="hfc-modal-foot">
+        <div class="hfc-qty">
+          <button type="button" id="modalMinus">−</button>
+          <span id="modalQty">1</span>
+          <button type="button" id="modalPlus">+</button>
+        </div>
+        <button class="btn-primary" id="modalAdd" style="flex:1;justify-content:center;">Add · <span id="modalPrice">0,00 €</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="hfc-modal-overlay" id="paymentModal">
+  <div class="hfc-modal">
+    <div class="hfc-modal-body">
+      <h3>Select Payment Method</h3>
+      <p class="desc" style="margin-bottom:20px;">Choose how you would like to pay for your order.</p>
+      
+      <div class="pay-option active" onclick="selectPayment('applepay', this)">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.74 3.58-.65 1.56.1 2.83.8 3.54 1.95-3.13 1.76-2.65 5.77.75 7.15-.59 1.56-1.43 3.13-2.95 4.72zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          <span>Apple Pay / Google Pay</span>
+        </div>
+      </div>
+
+      <div class="pay-option" onclick="selectPayment('card', this)">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          <span>Credit / Debit Card</span>
+        </div>
+      </div>
+
+      <div class="card-fields" id="cardFields">
+        <input type="text" class="card-input" placeholder="Card Number (e.g. 4242 4242 4242 4242)" />
+        <div style="display:flex;gap:10px;">
+          <input type="text" class="card-input" placeholder="MM/YY" style="flex:1;" />
+          <input type="text" class="card-input" placeholder="CVC" style="flex:1;" />
+        </div>
+      </div>
+
+      <div class="pay-option" onclick="selectPayment('counter', this)">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          <span>Pay at Counter (Cash/Card)</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="finalConfirmBtn" style="width:100%;justify-content:center;margin-top:20px;padding:16px;" onclick="processPayment()">
+        Confirm & Pay · <span id="payTotal">0,00 €</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="hfc-toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n.toFixed(2).replace('.',',')+' €';
+const uid = () => Math.random().toString(36).slice(2,8).toUpperCase();
+
+const FALLBACK_MENU = [
+  { id:'b1', name:'Mini HFC Burger', desc:'HFC classic tenders, lechuga, salsa HFC.', price:3.70, cat:'burgers', img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=70', mods:{add:[{id:'cheese', name:'Queso extra', price:0.80}], remove:[{id:'lettuce', name:'Sin lechuga', price:0}]} },
+  { id:'b2', name:'HFC Burger', desc:'HFC classic tenders, pepinillos, cebolla morada, tomate, lechuga, salsa HFC.', price:6.00, cat:'burgers', img:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600&q=70', mods:{add:[{id:'cheese', name:'Queso extra', price:0.80}, {id:'bacon', name:'Bacon', price:1.00}], remove:[{id:'onion', name:'Sin cebolla', price:0}]} },
+  { id:'w1', name:'HFC Wrap', desc:'HFC classic tenders, lechuga, tomate, pepinillos, mayonesa o ketchup.', price:6.00, cat:'wraps', img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=70', mods:{add:[], remove:[]} },
+  { id:'p1', name:'4 Alitas de Pollo', desc:'Alitas clásicas (sin picante).', price:4.50, cat:'pollo', img:'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=600&q=70', mods:{add:[], remove:[]} },
+  { id:'s1', name:'Mr Potatoe', desc:'Patatas fritas clásicas.', price:1.75, cat:'sides', img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=70', mods:{add:[], remove:[]} },
+  { id:'dr1', name:'Refresco (330ml)', desc:'Coke, Fanta, Sprite.', price:2.70, cat:'drinks', img:'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&q=70', mods:{add:[], remove:[]} }
+];
+
+let MENU = [];
+let state = { cart: [], orderType: 'dinein', category: 'all', selectedMods: [], modalQty: 1, modalItem: null, paymentMethod: 'applepay' };
+
+async function init() {
+  try {
+    const res = await fetch('/api/menu');
+    if(!res.ok) throw new Error();
+    MENU = await res.json();
+  } catch (e) {
+    $('#offlineBanner').classList.remove('hidden');
+    MENU = FALLBACK_MENU;
+  }
+  if(!MENU || MENU.length===0) MENU = FALLBACK_MENU;
+  
+  renderCategories();
+  renderMenu();
+}
+
+function renderCategories() {
+  const rawCats = MENU.map(m => m.cat);
+  const uniqueCats = ['all', ...new Set(rawCats)];
+  
+  $('#catRail').innerHTML = uniqueCats.map(c => `
+    <button class="hfc-cat" aria-selected="${c===state.category}" onclick="filterCat('${c}')">
+      <span>${c.toUpperCase()}</span>
+    </button>
+  `).join('');
+}
+
+function filterCat(cat) {
+  state.category = cat;
+  renderCategories();
+  renderMenu();
+}
+
+function renderMenu() {
+  let items = MENU;
+  if(state.category!=='all') items = items.filter(i=>i.cat===state.category);
+  
+  if(items.length === 0) {
+    $('#menuGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;padding:40px;">No items found.</p>';
+    return;
+  }
+
+  $('#menuGrid').innerHTML = items.map(i=>`
+    <li class="hfc-card">
+      <button class="hfc-hit" onclick="openModal('${i.id}')">
+        <span class="hfc-photo"><img src="${i.img}" class="hfc-photo-img" loading="lazy"></span>
+        ${i.flag ? `<span class="hfc-flag">${i.flag}</span>` : ''}
+        <span class="hfc-name">${i.name}</span>
+        <span class="hfc-desc">${i.desc}</span>
+      </button>
+      <div class="hfc-buy">
+        <button class="hfc-price" onclick="openModal('${i.id}')">${fmt(i.price)}</button>
+        <button class="hfc-add" onclick="openModal('${i.id}')">+</button>
+      </div>
+    </li>`).join('');
+}
+
+// CUSTOMIZATION MODAL
+function openModal(id) {
+  state.modalItem = MENU.find(m=>m.id===id); if(!state.modalItem) return;
+  state.modalQty = 1; 
+  state.selectedMods = [];
+  
+  $('#modalImg').src = state.modalItem.img; 
+  $('#modalName').innerText = state.modalItem.name; 
+  $('#modalDesc').innerText = state.modalItem.desc;
+  
+  let modsHtml = '';
+  
+  if(state.modalItem.mods && state.modalItem.mods.add && state.modalItem.mods.add.length > 0) {
+    modsHtml += `<h4 style="margin-top:10px;margin-bottom:10px;">Add Toppings</h4>`;
+    modsHtml += state.modalItem.mods.add.map(m => `
+      <label class="hfc-mod" onclick="toggleMod('${m.id}', '${m.name}', ${m.price}, this)">
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span>${m.name}</span>
+        <span style="margin-left:auto; color:var(--hfc-red); font-weight:900;">+${fmt(m.price)}</span>
+      </label>
+    `).join('');
+  }
+
+  if(state.modalItem.mods && state.modalItem.mods.remove && state.modalItem.mods.remove.length > 0) {
+    modsHtml += `<h4 style="margin-top:20px;margin-bottom:10px;">Remove Ingredients</h4>`;
+    modsHtml += state.modalItem.mods.remove.map(m => `
+      <label class="hfc-mod" onclick="toggleMod('${m.id}', '${m.name}', 0, this)">
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span>${m.name}</span>
+      </label>
+    `).join('');
+  }
+
+  if(modsHtml === '') modsHtml = '<p style="color:var(--hfc-muted);font-size:13px">No customizations available.</p>';
+  
+  $('#modalMods').innerHTML = modsHtml;
+  updateModalPrice();
+  $('#modModal').classList.add('open');
+}
+
+function toggleMod(id, name, price, el) {
+  el.classList.toggle('checked');
+  const existingIndex = state.selectedMods.findIndex(m => m.id === id);
+  if(existingIndex > -1) {
+    state.selectedMods.splice(existingIndex, 1);
+  } else {
+    state.selectedMods.push({ id, name, price });
+  }
+  updateModalPrice();
+}
+
+function updateModalPrice() {
+  const modsTotal = state.selectedMods.reduce((s, m) => s + m.price, 0);
+  const totalPerItem = state.modalItem.price + modsTotal;
+  $('#modalQty').innerText = state.modalQty;
+  $('#modalPrice').innerText = fmt(totalPerItem * state.modalQty);
+}
+
+$('#modalMinus').onclick = ()=>{ state.modalQty=Math.max(1, state.modalQty-1); updateModalPrice(); };
+$('#modalPlus').onclick = ()=>{ state.modalQty++; updateModalPrice(); };
+$('#modalClose').onclick = ()=> $('#modModal').classList.remove('open');
+
+$('#modalAdd').onclick = ()=>{
+  const modsTotal = state.selectedMods.reduce((s, m) => s + m.price, 0);
+  const finalUnitPrice = state.modalItem.price + modsTotal;
+  
+  state.cart.push({
+    ...state.modalItem, 
+    qty: state.modalQty, 
+    key: uid(), 
+    unit: finalUnitPrice,
+    selectedMods: [...state.selectedMods]
+  });
+  
+  $('#modModal').classList.remove('open');
+  updateCart();
+};
+
+// CART LOGIC
+function updateCart() {
+  const count = state.cart.reduce((s,i)=>s+i.qty,0);
+  const total = state.cart.reduce((s,i)=>s+(i.unit*i.qty),0);
+  
+  $('#cartCount').innerText = count;
+  $('#cartTotal').innerText = fmt(total);
+  $('#checkoutBtn').disabled = count===0;
+  
+  if(count===0) { 
+    $('#cartBody').innerHTML = '<p style="text-align:center;color:#888;padding:40px 0;">Cart is empty</p>'; 
+    return; 
+  }
+  
+  $('#cartBody').innerHTML = state.cart.map((c,i)=>{
+    let modsText = '';
+    if(c.selectedMods && c.selectedMods.length > 0) {
+      modsText = `<div class="hfc-line-mods">${c.selectedMods.map(m => m.price > 0 ? `+ ${m.name}` : `- ${m.name}`).join(', ')}</div>`;
+    }
+    return `
+    <div class="hfc-line">
+      <img src="${c.img}" class="hfc-line-img">
+      <div class="hfc-line-main">
+        <div class="hfc-line-name">${c.name}</div>
+        ${modsText}
+        <div class="hfc-line-price">${fmt(c.unit*c.qty)}</div>
+        <div class="hfc-qty">
+          <button onclick="state.cart[${i}].qty--;if(state.cart[${i}].qty<=0)state.cart.splice(${i},1);updateCart()">−</button>
+          <span>${c.qty}</span>
+          <button onclick="state.cart[${i}].qty++;updateCart()">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('#cartPill').onclick = ()=>{$('#cartDrawer').classList.add('open');$('#drawerOverlay').classList.add('open')};
+$('#drawerClose').onclick = ()=>{$('#cartDrawer').classList.remove('open');$('#drawerOverlay').classList.remove('open')};
+$('#drawerOverlay').onclick = $('#drawerClose').onclick;
+
+$$('.hfc-ot-btn').forEach(b=>b.onclick=()=>{
+  $$('.hfc-ot-btn').forEach(x=>x.setAttribute('aria-checked','false'));
+  b.setAttribute('aria-checked','true');
+  state.orderType = b.dataset.ot;
+});
+
+// PAYMENT LOGIC
+$('#checkoutBtn').onclick = () => {
+  $('#cartDrawer').classList.remove('open');
+  $('#drawerOverlay').classList.remove('open');
+  
+  const total = state.cart.reduce((s,i)=>s+(i.unit*i.qty),0);
+  $('#payTotal').innerText = fmt(total);
+  
+  $('#paymentModal').classList.add('open');
+};
+
+function selectPayment(method, el) {
+  state.paymentMethod = method;
+  $$('.pay-option').forEach(opt => opt.classList.remove('active'));
+  el.classList.add('active');
+  
+  if(method === 'card') {
+    $('#cardFields').classList.add('active');
+  } else {
+    $('#cardFields').classList.remove('active');
+  }
+}
+
+async function processPayment() {
+  const btn = $('#finalConfirmBtn');
+  const originalText = btn.innerHTML;
+  
+  if(state.paymentMethod === 'applepay') btn.innerHTML = 'Processing Apple Pay...';
+  else if(state.paymentMethod === 'card') btn.innerHTML = 'Authorizing Card...';
+  else btn.innerHTML = 'Saving Order...';
+  
+  btn.disabled = true;
+
+  // Simulate payment processing delay
+  setTimeout(async () => {
+    const total = state.cart.reduce((s,i)=>s+(i.unit*i.qty),0);
+    const orderPayload = {
+      type: state.orderType, 
+      total, 
+      paymentMethod: state.paymentMethod,
+      lines: state.cart.map(c=>({
+        name: c.name, 
+        qty: c.qty, 
+        price: c.unit,
+        mods: c.selectedMods
+      }))
+    };
+
+    try {
+      await fetch('/api/orders', {
+        method:'POST', 
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(orderPayload)
+      });
+    } catch(e) { console.log("Offline mode"); }
+    
+    state.cart=[]; 
+    updateCart(); 
+    $('#paymentModal').classList.remove('open');
+    
+    let msg = `✅ Order placed successfully!`;
+    if(state.paymentMethod === 'applepay') msg += ` Paid via Apple Pay.`;
+    if(state.paymentMethod === 'card') msg += ` Card charged successfully.`;
+    if(state.paymentMethod === 'counter') msg += ` Please pay at the counter.`;
+    
+    alert(msg);
+    
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }, 1500);
+}
+
+init();
+</script>
+</body>
+</html>

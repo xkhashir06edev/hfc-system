@@ -1,0 +1,79 @@
+[
+  {
+    "id": "HFC-DB5BA7",
+    "type": "dinein",
+    "total": 7,
+    "paymentMethod": "applepay",
+    "lines": [
+      {
+        "name": "HFC Burger",
+        "qty": 1,
+        "price": 7,
+        "mods": [
+          {
+            "id": "onion",
+            "name": "Sin cebolla",
+            "price": 0
+          },
+          {
+            "id": "bacon",
+            "name": "Bacon",
+            "price": 1
+          }
+        ]
+      }
+    ],
+    "time": "17:54",
+    "status": "new"
+  },
+  {
+    "id": "HFC-B6OPY1",
+    "type": "takeaway",
+    "total": 4.5,
+    "lines": [
+      {
+        "name": "Sundae",
+        "qty": 1,
+        "price": 4.5,
+        "mods": [
+          {
+            "id": "kitkat",
+            "name": "KitKat",
+            "price": 0.8
+          }
+        ]
+      }
+    ],
+    "time": "17:51",
+    "status": "new"
+  },
+  {
+    "id": "HFC-X9XWBY",
+    "type": "takeaway",
+    "table": null,
+    "total": 5.99,
+    "lines": [
+      {
+        "name": "Halal Döner",
+        "qty": 1,
+        "price": 5.99
+      }
+    ],
+    "time": "17:30",
+    "status": "done"
+  },
+  {
+    "id": "HFC-6CGMM4",
+    "type": "dinein",
+    "total": 9.99,
+    "lines": [
+      {
+        "name": "HFC Smash Burger",
+        "qty": 1,
+        "price": 9.99
+      }
+    ],
+    "time": "17:30",
+    "status": "done"
+  }
+]

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HFC - Management Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hfc-red:#e01a22; --hfc-red-dark:#b31217; --hfc-black:#111111; --hfc-ink:#1c1c1c;
+  --hfc-white:#ffffff; --hfc-grey:#f4f4f4; --hfc-grey-2:#e8e8e8; --hfc-muted:#7a7a7a;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.08); --shadow-red:0 12px 28px rgba(224,26,34,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0} body{font-family:'Inter',system-ui,sans-serif;background:var(--hfc-grey);color:var(--hfc-ink);}
+button{font-family:inherit;cursor:pointer;border:none;background:none} .hidden{display:none!important}
+a{text-decoration:none;color:inherit}
+
+.hfc-topbar{background:var(--hfc-black);padding:12px 20px;display:flex;align-items:center;gap:16px;color:#fff;}
+.hfc-logo{width:46px;height:46px;border-radius:12px;background:radial-gradient(circle at 75% 25%, var(--hfc-red) 0%, #0a0a0a 85%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;letter-spacing:-.5px;line-height:1;}
+.hfc-logo span{color:var(--hfc-red)}
+.hfc-brand-name{font-weight:900;font-size:18px;letter-spacing:-.5px;line-height:1}
+.hfc-brand-sub{font-size:10px;color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+.hfc-nav-links{margin-left:auto;display:flex;gap:10px;}
+.hfc-nav-links a{padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:#fff;transition:.2s;}
+.hfc-nav-links a.active{background:var(--hfc-red);}
+
+.hfc-page{max-width:1240px;margin:0 auto;padding:40px 20px;min-height:80vh}
+.hfc-login-card{max-width:420px;margin:40px auto;background:#fff;border-radius:24px;padding:36px;box-shadow:var(--shadow);text-align:center}
+.hfc-input{width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--hfc-grey-2);margin-bottom:12px;text-align:center;font-weight:800;letter-spacing:2px;font-size:18px;}
+.hfc-btn{padding:14px;border-radius:12px;font-weight:800;font-size:15px;background:var(--hfc-red);color:#fff;width:100%;transition:.2s;cursor:pointer}
+.hfc-btn:hover{background:var(--hfc-red-dark)}
+.hfc-btn-sm{padding:8px 16px;border-radius:999px;font-weight:800;font-size:12.5px;background:var(--hfc-red);color:#fff;width:auto;cursor:pointer;}
+
+.hfc-order{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.hfc-order::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hfc-red);border-radius:18px 0 0 18px}
+.hfc-badge{padding:5px 12px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(224,26,34,.1);color:var(--hfc-red)}
+.hfc-table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:20px}
+.hfc-table{padding:18px;border-radius:18px;text-align:center;border:2px solid var(--hfc-grey-2);background:#fff;transition:.2s}
+.hfc-table.booked{border-color:var(--hfc-red);background:rgba(224,26,34,.05)}
+.hfc-form-group{margin-bottom:15px;text-align:left}
+.hfc-form-group label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;color:var(--hfc-muted);margin-bottom:5px;}
+.hfc-form-group input{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--hfc-grey-2);font-family:inherit;font-size:14px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="hfc-topbar">
+  <a href="/portal" style="display:flex;align-items:center;gap:12px;">
+    <div class="hfc-logo">H<span>F</span>C</div>
+    <div>
+      <div class="hfc-brand-name">Flame · Crunch · Repeat</div>
+      <div class="hfc-brand-sub">Halal Fried Chicken</div>
+    </div>
+  </a>
+  <div class="hfc-nav-links">
+    <a href="#staff" id="nav-staff" class="active">Staff Orders</a>
+    <a href="/pos" style="background:var(--hfc-red); color:white;">Cashier POS</a>
+    <a href="#owner" id="nav-owner">Owner Portal</a>
+    <a href="/" style="background:#333;">← Back to Menu</a>
+  </div>
+</div>
+
+<main id="view-staff" class="hfc-page">
+  <div id="staffLogin" class="hfc-login-card">
+    <h2 style="margin-bottom:10px;">Staff Portal</h2>
+    <p style="color:#888;margin-bottom:20px;">Enter PIN (1234)</p>
+    <input type="password" maxlength="4" class="hfc-input" id="staffPin" placeholder="••••" />
+    <button class="hfc-btn" id="staffLoginBtn">Access Orders</button>
+  </div>
+  <div id="staffBoard" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h1 style="font-size:24px;font-weight:900;">Incoming Orders</h1>
+      <button class="hfc-btn-sm" onclick="loadOrders()">🔄 Refresh</button>
+    </div>
+    <div id="orderList"></div>
+  </div>
+</main>
+
+<main id="view-owner" class="hfc-page hidden">
+  <div id="ownerLogin" class="hfc-login-card">
+    <h2 style="margin-bottom:10px;">Owner Portal</h2>
+    <p style="color:#888;margin-bottom:20px;">Enter PIN (5678)</p>
+    <input type="password" maxlength="4" class="hfc-input" id="ownerPin" placeholder="••••" />
+    <button class="hfc-btn" id="ownerLoginBtn">Access Portal</button>
+  </div>
+  <div id="ownerBoard" class="hidden">
+    <h1 style="font-size:24px;font-weight:900;margin-bottom:20px;">Table Reservations</h1>
+    <div class="hfc-table-grid" id="tableGrid"></div>
+    
+    <form id="resForm" style="max-width:420px; margin-top:30px; background:#fff; padding:25px; border-radius:18px; box-shadow:var(--shadow);">
+      <h3 style="margin-bottom:20px;">New Reservation</h3>
+      <div class="hfc-form-group"><label>Guest Name</label><input id="resName" required /></div>
+      <div class="hfc-form-group"><label>Phone Number</label><input id="resPhone" required /></div>
+      <div class="hfc-form-group"><label>Table Number (1-12)</label><input id="resTable" type="number" min="1" max="12" required /></div>
+      <div class="hfc-form-group"><label>Time</label><input id="resTime" type="time" required /></div>
+      <button type="submit" class="hfc-btn">Book Table</button>
+    </form>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n.toFixed(2).replace('.',',')+' €';
+
+function route() {
+  const hash = location.hash.replace('#','') || 'staff';
+  $('#view-staff').classList.toggle('hidden', hash !== 'staff');
+  $('#view-owner').classList.toggle('hidden', hash !== 'owner');
+  $('#nav-staff').classList.toggle('active', hash === 'staff');
+  $('#nav-owner').classList.toggle('active', hash === 'owner');
+  if(hash === 'staff') loadOrders();
+  if(hash === 'owner') loadReservations();
+}
+window.addEventListener('hashchange', route);
+
+$('#staffLoginBtn').onclick = () => {
+  if($('#staffPin').value === '1234') {
+    $('#staffLogin').classList.add('hidden');
+    $('#staffBoard').classList.remove('hidden');
+    loadOrders();
+  } else alert('Wrong PIN');
+};
+
+async function loadOrders() {
+  if($('#staffBoard').classList.contains('hidden')) return;
+  try {
+    const res = await fetch('/api/orders');
+    const orders = await res.json();
+    if(orders.length === 0) {
+      $('#orderList').innerHTML = '<p style="text-align:center;color:#888;margin-top:40px;">No orders yet.</p>';
+      return;
+    }
+    $('#orderList').innerHTML = orders.map(o => `
+      <div class="hfc-order">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <b>${o.id}</b> <span class="hfc-badge">${o.status.toUpperCase()}</span>
+        </div>
+        <div style="font-size:13px;color:#666;margin-bottom:10px;">
+          Time: ${o.time} · Type: ${o.type.toUpperCase()} 
+          ${o.table ? `<strong style="color:var(--hfc-red)"> · ${o.table}</strong>` : ''}
+        </div>
+        <div style="background:var(--hfc-grey);padding:10px;border-radius:8px;margin-bottom:12px;">
+          ${o.lines.map(l => `<div style="font-size:14px;margin-bottom:4px;"><b>${l.qty}×</b> ${l.name} — ${fmt(l.price)}</div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:18px;color:var(--hfc-red);">${fmt(o.total)}</b>
+          ${o.status === 'new' ? `<button class="hfc-btn-sm" onclick="updateStatus('${o.id}', 'done')">Mark Complete</button>` : '<span style="color:green;font-weight:800;">✓ Done</span>'}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { $('#orderList').innerHTML = '<p>Server offline.</p>'; }
+}
+
+async function updateStatus(id, status) {
+  await fetch(`/api/orders/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  loadOrders();
+}
+
+$('#ownerLoginBtn').onclick = () => {
+  if($('#ownerPin').value === '5678') {
+    $('#ownerLogin').classList.add('hidden');
+    $('#ownerBoard').classList.remove('hidden');
+    loadReservations();
+  } else alert('Wrong PIN');
+};
+
+async function loadReservations() {
+  if($('#ownerBoard').classList.contains('hidden')) return;
+  try {
+    const res = await fetch('/api/reservations');
+    const data = await res.json();
+    let tableHtml = '';
+    for(let i=1; i<=12; i++) {
+      const booked = data.find(r => r.table == i);
+      tableHtml += `
+        <div class="hfc-table ${booked ? 'booked' : ''}">
+          <div style="font-size:24px;font-weight:900;">T${i}</div>
+          <div style="font-size:12px;margin-top:5px;font-weight:700;color:${booked ? 'var(--hfc-red)' : '#888'}">
+            ${booked ? booked.name : 'Free'}
+          </div>
+        </div>
+      `;
+    }
+    $('#tableGrid').innerHTML = tableHtml;
+  } catch(e) {}
+}
+
+$('#resForm').onsubmit = async (e) => {
+  e.preventDefault();
+  await fetch('/api/reservations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: $('#resName').value,
+      phone: $('#resPhone').value,
+      table: $('#resTable').value,
+      time: $('#resTime').value
+    })
+  });
+  $('#resForm').reset();
+  loadReservations();
+  alert('Table reserved successfully!');
+};
+
+if(!location.hash) location.hash = 'staff';
+route();
+</script>
+</body>
+</html>
